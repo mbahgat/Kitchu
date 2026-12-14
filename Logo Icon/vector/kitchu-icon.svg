@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="112 190 480 535" role="img" aria-label="Kitchu"><defs>
+  <linearGradient id="kGreen" gradientUnits="userSpaceOnUse" x1="150" y1="0" x2="548" y2="0"><stop offset="0" stop-color="#6fb40a"/><stop offset=".5" stop-color="#9ed40b"/><stop offset="1" stop-color="#c6f012"/></linearGradient>
+  <linearGradient id="kPillar" gradientUnits="userSpaceOnUse" x1="122" y1="0" x2="225" y2="0"><stop offset="0" stop-color="#1c1d20"/><stop offset="1" stop-color="#2b2c2f"/></linearGradient>
+  <linearGradient id="kBody" gradientUnits="userSpaceOnUse" x1="236" y1="460" x2="436" y2="680"><stop offset="0" stop-color="#4b4c4f"/><stop offset=".55" stop-color="#2a2b2e"/><stop offset="1" stop-color="#17181a"/></linearGradient>
+  <linearGradient id="kBevel" gradientUnits="userSpaceOnUse" x1="240" y1="455" x2="440" y2="598"><stop offset="0" stop-color="#3d3e41"/><stop offset=".7" stop-color="#7d7e82"/><stop offset="1" stop-color="#c9cacd"/></linearGradient>
+  <linearGradient id="kSilver" gradientUnits="userSpaceOnUse" x1="436" y1="0" x2="459" y2="0"><stop offset="0" stop-color="#d4d5d8"/><stop offset="1" stop-color="#6c6d70"/></linearGradient>
+  <linearGradient id="kArm" gradientUnits="userSpaceOnUse" x1="236" y1="452" x2="578" y2="292"><stop offset="0" stop-color="#2a2b2e"/><stop offset=".4" stop-color="#3a3b3e"/><stop offset="1" stop-color="#101113"/></linearGradient>
+  <linearGradient id="kGlow" gradientUnits="userSpaceOnUse" x1="360" y1="0" x2="572" y2="0"><stop offset="0" stop-color="#fdeec8"/><stop offset=".55" stop-color="#f1d39b"/><stop offset="1" stop-color="#5b4331"/></linearGradient>
+  <linearGradient id="kGlowV" gradientUnits="userSpaceOnUse" x1="0" y1="455" x2="0" y2="510"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="kCab" gradientUnits="userSpaceOnUse" x1="360" y1="0" x2="572" y2="0"><stop offset="0" stop-color="#f6f6f6"/><stop offset="1" stop-color="#dcdcdd"/></linearGradient>
+<linearGradient id="kCap" gradientUnits="userSpaceOnUse" x1="343" y1="0" x2="359" y2="0"><stop offset="0" stop-color="#4a4b4f"/><stop offset=".5" stop-color="#b8b9bc"/><stop offset="1" stop-color="#5a5b5f"/></linearGradient>
+</defs>
+<radialGradient id="kShadow"><stop offset="0" stop-color="#000" stop-opacity=".30"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+
+<path d="M125 286L150 277L350 198L548 275L578 288L583 602L444 662L352 715L236 654L122 595Z" fill="#fff"/>
+<path d="M150 277L350 198L548 275L343 358Z" fill="url(#kGreen)" stroke="url(#kGreen)" stroke-width="8" stroke-linejoin="round"/>
+<path d="M346 362L550 282" stroke="#0e0e10" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M156 286L338 358" stroke="#dcdcdc" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M126 288L226 326" stroke="#e3e3e4" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M127 292L222 330L222 648L127 596Z" fill="url(#kPillar)" stroke="url(#kPillar)" stroke-width="8" stroke-linejoin="round"/>
+<path d="M360 428L432 380L432 462L360 476Z" fill="#f8f8f9"/>
+<path d="M432 380L506 339L506 456L432 462Z" fill="#ececee"/>
+<path d="M506 339L572 302L572 449L506 456Z" fill="#d9d9dc"/>
+<path d="M432 380V462M506 339V456" stroke="#bfc0c4" stroke-width="2.5" fill="none"/>
+<path d="M360 476L432 462L506 456L572 449L572 515L520 503L360 507Z" fill="url(#kGlow)"/>
+<path d="M360 476L432 462L506 456L572 449L572 478L360 500Z" fill="url(#kGlowV)"/>
+<path d="M360 507L520 503L574 513L575 525L441 575Z" fill="#fff1d4"/>
+<path d="M441 575L575 526" stroke="#ffffff" stroke-width="3" fill="none"/>
+<path d="M458 545L497 535L517 540L480 552Z" fill="#2c2420"/>
+<path d="M472 546V507Q472 487 490 487Q506 487 507 502V508" stroke="#141416" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M448 578L575 526L579 600L560 612L462 658L448 640Z" fill="#2c2d30"/>
+<path d="M505 540L575 527M505 566L575 551M505 594L575 578" stroke="#17181a" stroke-width="3" fill="none"/>
+<path d="M506 530V640" stroke="#17181a" stroke-width="3" fill="none"/>
+<path d="M458 682L462 660L570 612L580 604L576 618L462 690Z" fill="#0b0b0c"/>
+<path d="M422 425V467M496 396V437M516 390V430" stroke="#121214" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M236 452L350 383L574 290L583 298L570 308L432 382L306 466Z" fill="url(#kArm)" stroke="url(#kArm)" stroke-width="4" stroke-linejoin="round"/>
+<path d="M568 306L584 298L584 598L570 606Z" fill="#141517" stroke="#141517" stroke-width="3" stroke-linejoin="round"/>
+<path d="M343 384Q355 380 359 391V409Q349 408 343 402Z" fill="url(#kCap)"/>
+<path d="M238 454L436 597L436 668L352 715L236 654L236 455Z" fill="url(#kBody)" stroke="url(#kBody)" stroke-width="5" stroke-linejoin="round"/>
+<path d="M236 565L350 648L436 668L352 716L236 656Z" fill="#0a0a0b" stroke="#0a0a0b" stroke-width="3" stroke-linejoin="round"/>
+<path d="M240 456L436 598" stroke="url(#kBevel)" stroke-width="10" stroke-linecap="butt" fill="none"/>
+<path d="M436 597L459 609L459 681L436 668Z" fill="url(#kSilver)"/>
+</svg>

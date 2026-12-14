@@ -1,0 +1,18 @@
+﻿{
+  "name": "Kitchu - تصميم المطابخ والدريسينج",
+  "short_name": "Kitchu",
+  "description": "تصميم وتنفيذ المطابخ والدريسينج (خشب وألوميتال)",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1e1d1b",
+  "theme_color": "#1e1d1b",
+  "icons": [
+    { "src": "pwa/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "pwa/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "pwa/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

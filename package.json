@@ -1,0 +1,44 @@
+{
+  "name": "dk-design",
+  "productName": "Kitchu",
+  "version": "1.0.0",
+  "description": "برنامج تصميم وتنفيذ مطابخ ودريسينج (خشب وألوميتال)",
+  "main": "main.js",
+  "author": "Kitchu",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^45.3.4",
+    "electron-builder": "^26.18.0",
+    "pdfjs-dist": "^6.5.438",
+    "three": "^0.187.0"
+  },
+  "build": {
+    "appId": "com.dkdesign.studio",
+    "productName": "Kitchu",
+    "afterPack": "build/afterPack.js",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "package.json",
+      "renderer/**/*",
+      "build/icon.png"
+    ],
+    "win": {
+      "target": "nsis",
+      "signAndEditExecutable": false,
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "language": "1025"
+    }
+  }
+}

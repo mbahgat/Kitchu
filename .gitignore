@@ -1,0 +1,11 @@
+﻿node_modules/
+dist/
+Kitchu-Release/
+Kitchu-Release.rar
+*.exr
+*.rar
+*.keystore
+keystore-password.txt
+.claude/
+renderer/hdri/*.hdr
+*.log
