@@ -1,0 +1,1 @@
+﻿outdoor_theater_2k.hdr: derived from the user's own old_outdoor_theater_4k.exr (downsampled to 2048x1024 RGBE). Check the original source license before distributing publicly.

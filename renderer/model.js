@@ -51,6 +51,7 @@ export const KITCHEN_KINDS = {
   washer: 'غسالة ملابس',
   oven: 'فرن مدمج (تحت الرخامة)',
   microwave: 'ميكروويف',
+  microbox: 'علبة ميكروويف (مفتوحة)',
   hood: 'شفاط',
   drawers2: 'درجين',
   drawers4: '4 أدراج',
@@ -64,7 +65,7 @@ export const KITCHEN_KINDS = {
   cornerWR: 'زاوية علوية L (يمين)'
 };
 export const BASE_KINDS = ['cornerL', 'cornerR', 'door', 'drawers', 'drawers2', 'drawers4', 'drawdoor', 'sink', 'glass', 'open', 'pantry', 'ovencol', 'fridge', 'cooker', 'cooker90', 'oven', 'dishwasher', 'washer'];
-export const WALL_KINDS = { cornerWL: 1, cornerWR: 1, door: 1, glass: 1, open: 1, microwave: 1, hood: 1 };
+export const WALL_KINDS = { cornerWL: 1, cornerWR: 1, door: 1, glass: 1, open: 1, microwave: 1, microbox: 1, hood: 1 };
 
 // مكتبة الوحدات الجاهزة: كل وحدة بنوعها ومقاسها (h = ارتفاع خاص)
 export const UNIT_LIB = {
@@ -700,6 +701,8 @@ function cabinet(P, parts, hw, warn, o) {
     addDrawer(y0 + h - 1.5 - dh, dh);
     shelvesIn(y0 + T, y0 + db, 1);
     leafRow(y0, db, false);
+  } else if (kind === 'microbox') {
+    placeBoxes(parts, applBoxes('microwave', Wi - 4, Math.max(100, Math.min(h - 2 * T - 10, 320)), Math.min(400, d - zIn - 20), '#c9ccd0'), x0 + T + 2, y0 + T + 5, 40);
   } else if (kind === 'open') {
     shelvesIn(y0 + T, innerTop, Math.max(1, Math.round(h / 350) - 1));
   } else if (kind === 'pantry') {
@@ -795,6 +798,15 @@ function genKitchen(P, warn) {
     const kind = u.k;
     const s = parts.length;
     cabinet(P, parts, hw, warn, { row: 'base', x0: ax, w: u.w, kind, y0, h, d, mod: `base:${i}`, car: !!u.car, shelves: u.shv });
+    if (kind === 'sink') {
+      // حوض ستانلس + خلاط (شكل بس، فوق الرخامة)
+      const top = baseTop + k.counterT, bw = Math.min(u.w - 120, 760), bd = Math.min(d - 200, 400), cx = ax + u.w / 2, z0 = Math.max(90, (d - bd) / 2 + 20);
+      const sk = { group: 'counter', cat: 'wood', kind: 'visual', mat: 'obj' };
+      mk(parts, { ...sk, name: 'حوض ستانلس', color: '#aeb4ba', min: [cx - bw / 2, top, z0], max: [cx + bw / 2, top + 4, z0 + bd] });
+      mk(parts, { ...sk, name: 'حوض ستانلس (قاع)', color: '#6e747a', min: [cx - bw / 2 + 25, top + 4, z0 + 25], max: [cx + bw / 2 - 25, top + 6, z0 + bd - 25] });
+      mk(parts, { ...sk, name: 'خلاط', color: '#cfd3d6', min: [cx - 14, top, 25], max: [cx + 14, top + 260, 53] });
+      mk(parts, { ...sk, name: 'خلاط (فوهة)', color: '#cfd3d6', min: [cx - 10, top + 235, 53], max: [cx + 10, top + 259, z0 + 90] });
+    }
     const moved = !!(u.abs || u.dx || u.dy || u.dz || u.ry);
     const ctrOn = u.ctr !== undefined ? !!u.ctr : !!u.abs;
     if (moved && ctrOn && !sp && y0 + h <= baseTop + 1) {
@@ -1106,7 +1118,7 @@ function genWalls(P, parts) {
     const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]);
     if (L < 10) return;
     const t = w.t || pl.t, H = w.h || pl.h;
-    const ops = pl.ops.filter((o) => o.wall === w.id && o.kind !== 'water').sort((a, b) => a.off - b.off);
+    const ops = pl.ops.filter((o) => o.wall === w.id && o.kind !== 'water' && o.kind !== 'gas').sort((a, b) => a.off - b.off);
     let cur = -t / 2;
     ops.forEach((o) => {
       const s0 = Math.max(cur, o.off), s1 = Math.min(L, o.off + o.w);

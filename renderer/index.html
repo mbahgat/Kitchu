@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#1e1d1b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kitchu">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="pwa/icon-192.png">
 <link rel="apple-touch-icon" href="pwa/icon-192.png">
@@ -32,6 +33,8 @@
     <button class="btn" id="btnCat"><span class="ic" data-i="box"></span>المكتبة</button>
     <button class="btn" id="btnPrint"><span class="ic" data-i="printer"></span>أمر التشغيل</button>
     <button class="btn" id="btnOut"><span class="ic" data-i="save"></span>تقارير وتصدير</button>
+    <span class="by" dir="ltr" title="Mohamed Bahgat"><img src="owner-logo.png" alt=""><span><small>Designed by</small><b>Mohamed Bahgat</b></span></span>
+    <button class="btn icon" id="btnLang" data-notr title="English / عربي" style="font-weight:700;min-width:42px"></button>
     <button class="btn icon" id="btnTheme" aria-label="تبديل الوضع الفاتح والداكن" title="فاتح / داكن"></button>
   </header>
 
@@ -106,11 +109,17 @@
   <nav class="steps" id="steps" aria-label="مراحل المشروع"></nav>
 </div>
 <div id="printRoot"></div>
+<div id="printCredit" dir="ltr"><img src="owner-logo.png" alt="">App designed by Mohamed Bahgat · 01112048833</div>
 <input type="file" id="fileOpen" accept=".json,.dkd" hidden>
-<script type="module" src="app.js?v=32"></script>
+<script type="module" src="app.js?v=46"></script>
 <script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(function () {});</script>
 </body>
 </html>
+
+
+
+
+
 
 
 

@@ -1,4 +1,5 @@
-﻿import { defaultProject, generate, CTR_MATS, WOOD_COLORS, ALU_COLORS, INFILL, SECTION_TYPES, DOOR_MODES, BACK_FINISH, SIDE_MIRROR, KITCHEN_KINDS, BASE_KINDS, WALL_KINDS, UNIT_LIB, newUnit, LOFT_DEFAULT, LIB, APPL, newObject } from './model.js?v=19';
+﻿import { lang, setLang, t as tr } from './i18n.js?v=5';
+import { defaultProject, generate, CTR_MATS, WOOD_COLORS, ALU_COLORS, INFILL, SECTION_TYPES, DOOR_MODES, BACK_FINISH, SIDE_MIRROR, KITCHEN_KINDS, BASE_KINDS, WALL_KINDS, UNIT_LIB, newUnit, LOFT_DEFAULT, LIB, APPL, newObject } from './model.js?v=22';
 import { analyze } from './cut.js?v=3';
 import { parseDXF, unitScale } from './dxf.js';
 import { iconSVG, unitIcon } from './icons.js';
@@ -6,11 +7,11 @@ import { PROFILES, HARDWARE, BOARDS, allAccessories, getCatalog, saveCatalog, im
 import { createView } from './view3d.js?v=14';
 import { woodHTML, aluHTML, priceHTML, orderHTML, purchasesHTML, BRAND } from './views.js?v=4';
 import { sketchupDAE } from './skp.js?v=2';
-import { partsCSV, sheetsDXF, labelsHTML, download, fileName } from './export.js?v=2';
+import { partsCSV, sheetsDXF, labelsHTML, download, fileName } from './export.js?v=3';
 import { fileToImage, loadImage, warpPerspective, openTool } from './space.js';
-import { openPlanEditor } from './planedit.js';
+import { openPlanEditor } from './planedit.js?v=4';
 import { openUnitDraw } from './unitdraw.js?v=2';
-import { autoDesign } from './autodesign.js?v=1';
+import { autoDesign } from './autodesign.js?v=6';
 
 const $ = (s) => document.querySelector(s);
 
@@ -231,7 +232,7 @@ function openDecorModal(target) {
   const bg = h('div', { class: 'modal-bg' }), box = h('div', { class: 'modal', style: 'width:420px' });
   bg.append(box);
   let tex = null, col = '#c49a62';
-  const nm = h('input', { placeholder: 'اسم اللون أو الخامة (مثال: بلوط كاتالوج X)', style: 'width:100%' });
+  const nm = h('input', { type: 'text', placeholder: 'اسم اللون أو الخامة (مثال: بلوط كاتالوج X)', style: 'width:100%' });
   const cp = h('input', { type: 'color', value: col });
   const prev = h('div', { style: 'height:90px;border-radius:10px;border:1px solid var(--border2);margin:10px 0;background:' + col });
   const upd = () => { prev.style.background = tex ? `url(${tex}) center/cover` : col; };
@@ -1113,13 +1114,31 @@ function kitchenAlu() {
   ];
 }
 
-const autoOpt = { L: true };
+let lastAutoMsg = '', autoDone = false;
+const autoOpt = { wall: null, L: true, cooker: 5, fridge: true, dish: true, washer: false, micro: false };
 function runAutoDesign() {
-  if (P.kitchen.base.length > 0 && !confirm('ده هيستبدل وحدات المطبخ الحالية بتصميم جديد. تكمل؟')) return;
-  const r = autoDesign(P, { L: autoOpt.L });
-  if (!r.ok) { alert(r.msg); return; }
-  sel = null; syncSel(); buildPanel(); update(true);
-  const m = document.getElementById('adMsg'); if (m) m.textContent = r.msg;
+  if (pe && pe.isOpen()) return;
+  autoDone = false;
+  if (autoOpt.wall != null && !P.plan.walls.some((w) => w.id === autoOpt.wall)) autoOpt.wall = null;
+  // نافذة (منظر علوي) تسأل عن مصدر المياه والغاز والمكونات
+  pe = openPlanEditor({
+    get: () => P,
+    commit: () => update(),
+    imgUrl: () => { const si = spaceInfo(); return si ? si.url : null; },
+    make: () => {},
+    onClose: () => { pe = null; buildPanel(); }
+  }, {
+    opts: autoOpt,
+    run: () => {
+      if (!autoDone && P.kitchen.base.length > 0 && !confirm('ده هيستبدل وحدات المطبخ الحالية بتصميم جديد. تكمل؟')) return false;
+      const r = autoDesign(P, { ...autoOpt });
+      if (!r.ok) { alert(r.msg); return false; }
+      P.kitchen.ceilingH = P.plan.h || P.kitchen.ceilingH;
+      sel = null; syncSel(); buildPanel(); update(true);
+      lastAutoMsg = r.msg; autoDone = true;
+      return r.msg;
+    }
+  });
 }
 function placeGroup() {
   const pl = P.plan, pc = P.place;
@@ -1140,10 +1159,10 @@ function placeGroup() {
   }
   if (P.type === 'kitchen') {
     kids.push(h('h4', { style: 'margin-top:14px' }, 'تصميم افتراضي'));
-    kids.push(h('p', { class: 'note' }, 'بيرص مطبخ كامل على الحائط (حوض عند مصدر المياه، بوتاجاز بعيد عنه، تلاجة، وعلوي بيتفادى الشباك والباب). حدد مصدر المياه من Draw My Space (أداة 💧).'));
+    kids.push(h('p', { class: 'note' }, 'بيرص مطبخ كامل على الحائط (حوض عند مصدر المياه، بوتاجاز بعيد عنه، تلاجة، وعلوي بيتفادى الشباك والباب). لما تضغط الزرار هيفتح منظر علوي تحدد فيه مصدر المياه والغاز والمكونات.'));
     kids.push(fChk('ضيف جناح L لو في حائط جنب', autoOpt, 'L'));
     kids.push(h('button', { class: 'btn', onclick: runAutoDesign }, '✨ صمّم لي مطبخ تلقائي'));
-    kids.push(h('p', { class: 'note', id: 'adMsg' }, ''));
+    kids.push(h('p', { class: 'note', id: 'adMsg' }, lastAutoMsg));
   }
   return h('section', { class: 'grp' }, kids);
 }
@@ -1286,7 +1305,7 @@ function openCatalog(startTab = 'alu') {
       const rows = list.map((p) => h('tr', {}, h('td', {}, p.name), h('td', {}, famName[p.fam] || p.fam), h('td', {}, p.size + ' مم'), h('td', {}, String(p.kgm)),
         h('td', {}, priceInp('prof:' + p.id, profilePM(p))), h('td', { class: 'muted' }, p.use || ''),
         h('td', {}, p.custom ? h('button', { class: 'btn sm', onclick: () => { cat.custom.splice(p.idx, 1); saveCatalog(); draw(); } }, 'حذف') : '')));
-      const nm = h('input', { placeholder: 'اسم القطاع', style: 'width:170px' }), sz = h('input', { placeholder: 'المقاس 30×20', style: 'width:100px' });
+      const nm = h('input', { type: 'text', placeholder: 'اسم القطاع', style: 'width:170px' }), sz = h('input', { type: 'text', placeholder: 'المقاس 30×20', style: 'width:100px' });
       const kg = h('input', { type: 'number', placeholder: 'كجم/م', step: 0.01, style: 'width:80px' }), pm = h('input', { type: 'number', placeholder: 'سعر/م', style: 'width:90px' });
       const fm = h('select', {}, Object.entries(famName).map(([k, t]) => h('option', { value: k }, t)));
       box.append(selRow,
@@ -1306,7 +1325,7 @@ function openCatalog(startTab = 'alu') {
       });
       box.append(h('table', { class: 'tb' }, h('tr', {}, h('th', {}, 'البند'), h('th', {}, 'الوحدة'), h('th', {}, 'السعر ج.م'), h('th', {}, '')), rows2));
       if (tabC === 'hw') {
-        const nm = h('input', { placeholder: 'اسم البند', style: 'width:200px' }), un = h('input', { placeholder: 'الوحدة (قطعة)', style: 'width:100px' }), pr = h('input', { type: 'number', placeholder: 'السعر', style: 'width:90px' });
+        const nm = h('input', { type: 'text', placeholder: 'اسم البند', style: 'width:200px' }), un = h('input', { type: 'text', placeholder: 'الوحدة (قطعة)', style: 'width:100px' }), pr = h('input', { type: 'number', placeholder: 'السعر', style: 'width:90px' });
         box.append(h('p', { class: 'muted', style: 'margin-top:8px' }, 'البنود دي بتتضاف لأي مشروع من تبويب التسعير ("ملحقات إضافية") بكمية تختارها، وبتظهر في أمر التشغيل.'),
           h('div', { class: 'fl', style: 'margin-top:6px;grid-template-columns:repeat(4,auto);align-items:end;justify-content:start' }, nm, un, pr,
             h('button', { class: 'btn sm', onclick: () => { if (!nm.value.trim()) return; cat.customHw.push({ name: nm.value.trim(), unit: un.value.trim() || 'قطعة', price: Number(pr.value) || 0 }); saveCatalog(); draw(); } }, '+ إضافة بند')));
@@ -1448,7 +1467,7 @@ function openClientModal() {
   style.addEventListener('change', syncHdri); syncHdri();
   const hasDrawnRoom = !!(P.plan && P.plan.built && P.plan.walls.length);
   const roomChk = h('input', { type: 'checkbox' }); roomChk.checked = !hasDrawnRoom; roomChk.disabled = hasDrawnRoom;
-  const cap = h('input', { value: P.name || '', placeholder: 'عنوان على الصورة', style: 'width:100%' });
+  const cap = h('input', { type: 'text', value: P.name || '', placeholder: 'عنوان على الصورة', style: 'width:100%' });
   const status = h('div', { class: 'muted', style: 'font-size:12px;min-height:18px;margin-top:8px' });
   const wh = () => size.value.split('x').map(Number);
   const dl = (blob, name) => { const a2 = document.createElement('a'); a2.href = URL.createObjectURL(blob); a2.download = name; document.body.append(a2); a2.click(); setTimeout(() => { a2.remove(); URL.revokeObjectURL(a2.href); }, 2000); };
@@ -1800,6 +1819,7 @@ $('#btnRD').onclick = resetDefault;
 $('#btnDes').onclick = () => setSel(null);
 $('#tabWood').onclick = () => { tab = 'wood'; buildPanel(); render3D(false); if (view !== 'design') showView(); };
 $('#tabAlu').onclick = () => { tab = 'alu'; buildPanel(); render3D(false); if (view !== 'design') showView(); };
+$('#btnLang').textContent = lang === 'en' ? 'ع' : 'EN'; $('#btnLang').onclick = () => setLang(lang === 'en' ? 'ar' : 'en');
 $('#btnTheme').onclick = () => { theme = theme === 'dark' ? 'light' : 'dark'; applyTheme(); render3D(false); };
 document.querySelectorAll('#typeSeg button').forEach((b) => {
   b.onclick = () => { if (P.type === b.dataset.t) return; P.type = b.dataset.t; sel = null; syncSel(); tab = 'wood'; step = 1; view = 'design'; buildPanel(); renderSteps(); showView(); update(true); };
@@ -1896,6 +1916,11 @@ renderSteps();
 showView();
 update(true);
 updateSpaceUI();
+
+
+
+
+
 
 
 

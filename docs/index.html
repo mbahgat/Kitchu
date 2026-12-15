@@ -1,0 +1,138 @@
+﻿<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e1d1b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kitchu">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="pwa/icon-192.png">
+<link rel="apple-touch-icon" href="pwa/icon-192.png">
+<title>Kitchu</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}</script>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><span class="logo" id="logo"></span><b>Kitchu</b></div>
+    <input id="pname" class="pname" aria-label="اسم المشروع" spellcheck="false">
+    <div class="seg" id="typeSeg" role="tablist">
+      <button data-t="kitchen" role="tab">مطبخ</button>
+      <button data-t="dressing" role="tab">دريسينج</button>
+    </div>
+    <span class="sp"></span>
+    <button class="btn icon" id="btnUndo" aria-label="تراجع (Ctrl+Z)" title="تراجع (Ctrl+Z)"><span class="ic" data-i="undo"></span></button>
+    <button class="btn icon" id="btnRedo" aria-label="إعادة (Ctrl+Y)" title="إعادة (Ctrl+Y)"><span class="ic" data-i="redo"></span></button>
+    <button class="btn" id="btnNew"><span class="ic" data-i="box"></span>جديد</button>
+    <button class="btn" id="btnOpen"><span class="ic" data-i="folder"></span>فتح</button>
+    <button class="btn" id="btnSave"><span class="ic" data-i="save"></span>حفظ</button>
+    <button class="btn" id="btnClient"><span class="ic" data-i="image"></span>عرض للعميل</button>
+    <button class="btn" id="btnCat"><span class="ic" data-i="box"></span>المكتبة</button>
+    <button class="btn" id="btnPrint"><span class="ic" data-i="printer"></span>أمر التشغيل</button>
+    <button class="btn" id="btnOut"><span class="ic" data-i="save"></span>تقارير وتصدير</button>
+    <span class="by" dir="ltr" title="Mohamed Bahgat"><img src="owner-logo.png" alt=""><span><small>Designed by</small><b>Mohamed Bahgat</b></span></span>
+    <button class="btn icon" id="btnLang" data-notr title="English / عربي" style="font-weight:700;min-width:42px"></button>
+    <button class="btn icon" id="btnTheme" aria-label="تبديل الوضع الفاتح والداكن" title="فاتح / داكن"></button>
+  </header>
+
+  <main class="main">
+    <aside class="panel">
+      <div class="tabs" role="tablist">
+        <button id="tabWood" role="tab"><span class="ic" data-i="box"></span>خشب</button>
+        <button id="tabAlu" role="tab"><span class="ic" data-i="alu"></span>ألوميتال</button>
+      </div>
+      <div class="pbody" id="panelBody"></div>
+      <div class="splitter" id="splitter" title="اسحب لتكبير أو تصغير اللوحة"></div>
+    </aside>
+
+    <section class="stage">
+      <div class="view" id="vDesign">
+        <div id="canvas" class="canvas"></div>
+        <img id="refov" alt="">
+        <div class="chips">
+          <button class="chip" id="btnDes" hidden>إلغاء التحديد</button>
+          <button class="chip" id="btnWalls" hidden></button>
+          <button class="chip" id="btnObjs" hidden></button>
+          <button class="chip" id="btnDoors"></button>
+          <button class="chip" id="btnDoorOpen"></button>
+          <button class="chip" id="btnFit"><span class="ic" data-i="reset"></span>إعادة ضبط</button>
+        </div>
+        <div class="rcol">
+        <div class="refbox" id="refbox">
+          <div class="rt"><b>صورة مرجعية</b></div>
+          <div class="drop" id="drop"><span class="ic big" data-i="image"></span><span>ارفع أو اسحب صورة</span></div>
+          <div id="refctl" hidden>
+            <img id="refthumb" alt="الصورة المرجعية">
+            <label class="chk"><input type="checkbox" id="refon" checked> تراكب على الرسم</label>
+            <input type="range" id="refop" min="10" max="90" step="5" value="40" aria-label="شفافية الصورة">
+            <button class="btn sm" id="refrm">إزالة</button>
+          </div>
+          <div id="referr" class="err" hidden>اختار ملف صورة فقط.</div>
+          <input type="file" id="reffile" accept="image/*" hidden>
+        </div>
+        <div class="refbox" id="spacebox">
+          <div class="rt"><b>My Space</b></div>
+          <button class="btn sm" id="sDraw" style="margin:0 0 8px">Draw My Space</button>
+          <button class="btn sm" id="sDxf" style="margin:0 0 8px">استيراد DXF من الكاد</button>
+          <input type="file" id="dxfFile" accept=".dxf" hidden>
+          <div class="drop" id="sdrop"><span class="ic big" data-i="image"></span><span>إضافة ملف المساحة</span><small>صورة · PDF · SVG</small></div>
+          <input type="file" id="sfile" accept="image/*,.pdf,.svg" hidden>
+          <div id="sctl" hidden>
+            <img id="sthumb" alt="مخطط المساحة">
+            <label class="chk"><input type="checkbox" id="son" checked> إظهار على الأرضية</label>
+            <input type="range" id="sop" min="10" max="100" step="5" value="60" aria-label="شفافية المخطط">
+            <div class="srow"><button class="btn sm" id="sCal">معايرة المقاس</button><button class="btn sm" id="sPersp">تصحيح المنظور</button></div>
+            <div class="srow"><button class="btn sm" id="sMove">تحريك المخطط</button><button class="btn sm" id="sLock">قفل</button></div>
+            <div class="srow"><button class="btn sm" id="sRot">تدوير 90°</button><button class="btn sm" id="sRm">إزالة</button></div>
+            <div class="note" id="sinfo" style="margin:6px 0 0"></div>
+          </div>
+          <div id="serr" class="err" hidden></div>
+        </div>
+        </div>
+        <div class="dimpop" id="dimpop" hidden></div>
+        <div class="gmode" id="gmode" hidden><span style="padding:0 6px;font-size:12px">حجم الأداة</span><button id="gzM" aria-label="تصغير الأداة" title="تصغير (-)">−</button><button id="gzP" aria-label="تكبير الأداة" title="تكبير (+)">+</button></div>
+        <div class="selhint" id="selhint" hidden>اسحب الأسهم أو الدوائر على الوحدة · Esc أو كليك في الفراغ لإخفائها</div>
+        <div class="tl">
+          <button class="chip" id="btnRT" hidden title="يرجّع الوحدة لمكانها الطبيعي من غير ما يغيّر مقاسها">ريسيت ترانسفورم</button>
+          <button class="chip" id="btnRD" hidden title="يرجّع النوع والمقاس والإعدادات للديفولت">ريسيت للديفولت</button>
+          <div class="warns" id="warns"></div>
+        </div>
+      </div>
+      <div class="view hidden" id="vCut"><div class="docwrap" id="cutBody"></div></div>
+      <div class="view hidden" id="vPrice"><div class="docwrap" id="priceBody"></div></div>
+    </section>
+  </main>
+
+  <nav class="steps" id="steps" aria-label="مراحل المشروع"></nav>
+</div>
+<div id="printRoot"></div>
+<div id="printCredit" dir="ltr"><img src="owner-logo.png" alt="">App designed by Mohamed Bahgat · 01112048833</div>
+<input type="file" id="fileOpen" accept=".json,.dkd" hidden>
+<script type="module" src="app.js?v=46"></script>
+<script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(function () {});</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

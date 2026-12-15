@@ -5,13 +5,13 @@ const el = (t, cls, html) => { const e = document.createElement(t); if (cls) e.c
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const cm = (mm) => `${Math.round(mm / 10)} سم`;
 
-export function openPlanEditor(api) {
+export function openPlanEditor(api, wiz) {
   const root = el('div', 'pe');
   root.innerHTML = `
     <div class="pe-top">
-      <b>Draw My Space</b>
+      <b>${wiz ? 'صمّم مطبخ تلقائي' : 'Draw My Space'}</b>
       <div class="seg" id="peTools">
-        <button data-t="select" class="on">تحديد</button><button data-t="wall">حائط</button><button data-t="rect">غرفة</button><button data-t="window">شباك</button><button data-t="door">باب</button><button data-t="water">💧 مصدر مياه</button>
+        <button data-t="select" class="on">تحديد</button><button data-t="wall">حائط</button><button data-t="rect">غرفة</button><button data-t="window">شباك</button><button data-t="door">باب</button><button data-t="water">💧 مصدر مياه</button><button data-t="gas">🔥 مصدر غاز</button>${wiz ? '<button data-t="kwall">🧱 حائط المطبخ</button>' : ''}
       </div>
       <label class="pe-f">سمك الحائط <input id="peT" type="number" min="60" max="400" step="10"> مم</label>
       <label class="pe-f">ارتفاع الحائط <input id="peH" type="number" min="2000" max="4000" step="50"> مم</label>
@@ -166,7 +166,8 @@ export function openPlanEditor(api) {
     pl.walls.forEach((w) => {
       polyPath(wallPoly(w));
       const isSel = sel && sel.type === 'wall' && sel.id === w.id;
-      g.fillStyle = isSel ? accent : (css('--surface2') || '#ccc'); g.globalAlpha = isSel ? 0.9 : 0.95; g.fill(); g.globalAlpha = 1;
+      const isK = wiz && wiz.opts.wall === w.id;
+      g.fillStyle = isSel || isK ? accent : (css('--surface2') || '#ccc'); g.globalAlpha = isSel || isK ? 0.9 : 0.95; g.fill(); g.globalAlpha = 1;
       g.strokeStyle = isSel ? accent : text; g.lineWidth = 1.5; g.stroke();
     });
     // الفتحات
@@ -175,10 +176,10 @@ export function openPlanEditor(api) {
       if (!w) return;
       const t = w.t || pl.t, L = wallLen(w) || 1, ux = (w.b[0] - w.a[0]) / L, uz = (w.b[1] - w.a[1]) / L, nx = -uz, nz = ux;
       const p0 = [w.a[0] + ux * o.off, w.a[1] + uz * o.off], p1 = [w.a[0] + ux * (o.off + o.w), w.a[1] + uz * (o.off + o.w)];
-      if (o.kind === 'water') {
+      if (o.kind === 'water' || o.kind === 'gas') {
         const c = toS((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2), sel0 = sel && sel.type === 'op' && sel.id === o.id;
-        g.beginPath(); g.arc(c[0], c[1], 9, 0, Math.PI * 2); g.fillStyle = '#3d8bd9'; g.fill(); g.lineWidth = sel0 ? 3 : 1.5; g.strokeStyle = sel0 ? accent : '#fff'; g.stroke();
-        g.fillStyle = '#fff'; g.font = '11px sans-serif'; g.textAlign = 'center'; g.fillText('💧', c[0], c[1] + 4);
+        g.beginPath(); g.arc(c[0], c[1], wiz ? 13 : 9, 0, Math.PI * 2); g.fillStyle = o.kind === 'gas' ? '#e8772e' : '#3d8bd9'; g.fill(); g.lineWidth = sel0 ? 3 : 1.5; g.strokeStyle = sel0 ? accent : '#fff'; g.stroke();
+        g.fillStyle = '#fff'; g.font = '11px sans-serif'; g.textAlign = 'center'; g.fillText(o.kind === 'gas' ? '🔥' : '💧', c[0], c[1] + 4);
         return;
       }
       const quad = [[p0[0] + nx * t / 2, p0[1] + nz * t / 2], [p1[0] + nx * t / 2, p1[1] + nz * t / 2], [p1[0] - nx * t / 2, p1[1] - nz * t / 2], [p0[0] - nx * t / 2, p0[1] - nz * t / 2]];
@@ -285,7 +286,40 @@ export function openPlanEditor(api) {
     w.append(i, el('i', '', unit));
     return w;
   }
-  function renderSide() {
+  let wizMsg = '';
+  function wizPanel() {
+    const pl = plan(), o = wiz.opts, box = el('div', 'pe-wiz');
+    const has = (k) => pl.ops.some((x) => x.kind === k);
+    box.append(el('h4', '', 'خطوات التصميم التلقائي'));
+    if (!pl.walls.length) { box.append(el('p', 'muted', 'مفيش حوائط. ارسم الحوائط الأول (أداة حائط أو غرفة) وبعدها حدد المصادر.')); }
+    const step = (n, label, kind, tl) => {
+      const b = el('button', 'btn' + (tool === tl ? ' on' : ''), `${n}) ${label}: ${has(kind) ? '✔ اتحدد (غيّره)' : 'اضغط هنا وبعدها اضغط على الحائط'}`);
+      b.style.width = '100%'; b.style.marginBottom = '6px'; b.onclick = () => setTool(tl); box.append(b);
+    };
+    step(1, '💧 مصدر المياه', 'water', 'water');
+    step(2, '🔥 مصدر الغاز', 'gas', 'gas');
+    const kb = el('button', 'btn' + (tool === 'kwall' ? ' on' : ''), `3) 🧱 حائط المطبخ: ${o.wall != null && pl.walls.some((x) => x.id === o.wall) ? '✔ اتحدد (غيّره)' : 'تلقائي (اضغط لو عايز تحدده)'}`);
+    kb.style.width = '100%'; kb.style.marginBottom = '6px'; kb.onclick = () => setTool('kwall'); box.append(kb);
+    if (o.wall != null) { const rb = el('button', 'btn sm', 'رجّع الاختيار تلقائي'); rb.onclick = () => { o.wall = null; renderSide(); draw(); }; box.append(rb); }
+    box.append(el('h4', '', 'المكونات'));
+    const sel1 = el('select'); sel1.innerHTML = '<option value="5">بوتاجاز 5 عيون (90 سم)</option><option value="4">بوتاجاز 4 عيون (60 سم)</option>'; sel1.value = String(o.cooker); sel1.onchange = () => { o.cooker = Number(sel1.value); };
+    const l1 = el('label', 'pe-f2'); l1.append(el('span', '', 'البوتاجاز'), sel1); box.append(l1);
+    [['fridge', 'تلاجة'], ['dish', 'غسالة أطباق'], ['washer', 'غسالة ملابس'], ['micro', 'ميكروويف'], ['L', 'جناح L لو في حائط جنب']].forEach(([k, t]) => {
+      const l = el('label', 'chk'), c = el('input'); c.type = 'checkbox'; c.checked = !!o[k]; c.onchange = () => { o[k] = c.checked; };
+      l.append(c, document.createTextNode(' ' + t)); l.style.display = 'block'; l.style.margin = '4px 0'; box.append(l);
+    });
+    const go = el('button', 'btn pri', '✨ صمّم المطبخ'); go.style.cssText = 'width:100%;margin-top:10px;font-weight:700'; go.disabled = !pl.walls.length;
+    go.onclick = () => { const r = wiz.run(); if (r) { wizMsg = r; renderSide(); } };
+    box.append(go, el('p', 'muted', 'لو مفيش غاز (كهربا) اتخطى الخطوة 2: البوتاجاز هيتحط في مكان مناسب.'));
+    if (wizMsg) {
+      const m = el('p', '', wizMsg); m.style.cssText = 'background:rgba(80,160,90,.15);border:1px solid rgba(80,160,90,.5);border-radius:8px;padding:8px;font-size:12px;line-height:1.6;margin-top:8px';
+      const sh = el('button', 'btn pri', '👁 شوف التصميم في الـ3D (إغلاق)'); sh.style.cssText = 'width:100%;margin-top:6px'; sh.onclick = () => close();
+      box.append(m, sh, el('p', 'muted', 'تقدر تغيّر المكونات أو أماكن المياه والغاز وتضغط "صمّم المطبخ" تاني.'));
+    }
+    return box;
+  }
+  function renderSide() { renderSide0(); const old = side.querySelector('.pe-wiz'); if (old) old.remove(); if (wiz) side.append(wizPanel()); }
+  function renderSide0() {
     side.innerHTML = '';
     const pl = plan();
     if (sel && sel.type === 'wall') {
@@ -301,8 +335,8 @@ export function openPlanEditor(api) {
     } else if (sel && sel.type === 'op') {
       const o = pl.ops.find((x) => x.id === sel.id);
       if (!o) { sel = null; return renderSide(); }
-      side.append(el('h4', '', o.kind === 'door' ? 'باب' : o.kind === 'water' ? 'مصدر مياه' : 'شباك'));
-      if (o.kind === 'water') {
+      side.append(el('h4', '', o.kind === 'door' ? 'باب' : o.kind === 'water' ? 'مصدر مياه' : o.kind === 'gas' ? 'مصدر غاز' : 'شباك'));
+      if (o.kind === 'water' || o.kind === 'gas') {
         side.append(field('مكانه من بداية الحائط (المنتصف)', Math.round(o.off + o.w / 2), 'مم', (v) => { o.off = Math.max(0, v - o.w / 2); commit(); }));
         const b0 = el('button', 'btn', 'حذف'); b0.onclick = delSel; side.append(b0);
         return;
@@ -400,7 +434,7 @@ export function openPlanEditor(api) {
     cv.style.cursor = t === 'select' ? 'default' : 'crosshair';
     guides.x = null; guides.z = null;
     renderSide();
-    hint.textContent = { select: 'تحديد وتحريك', wall: 'ارسم الحائط: اضغط للنقط، واكتب الطول بالسم وEnter', rect: 'اضغط على ركنين متقابلين للغرفة', window: 'اضغط على حائط لوضع شباك', door: 'اضغط على حائط لوضع باب', water: 'اضغط على الحائط عند مكان مصدر المياه (للتصميم الافتراضي)' }[t];
+    hint.textContent = { select: 'تحديد وتحريك', wall: 'ارسم الحائط: اضغط للنقط، واكتب الطول بالسم وEnter', rect: 'اضغط على ركنين متقابلين للغرفة', window: 'اضغط على حائط لوضع شباك', door: 'اضغط على حائط لوضع باب', water: 'اضغط على الحائط عند مكان مصدر المياه (للتصميم الافتراضي)', gas: 'اضغط على الحائط عند مكان مصدر الغاز (البوتاجاز)', kwall: 'اضغط على الحائط اللي المطبخ هيتركب عليه' }[t];
     draw();
   }
   root.querySelectorAll('#peTools button').forEach((b) => { b.onclick = () => setTool(b.dataset.t); });
@@ -443,14 +477,21 @@ export function openPlanEditor(api) {
       }
       draw(); return;
     }
-    if (tool === 'window' || tool === 'door' || tool === 'water') {
-      if (tool === 'water') {
+    if (tool === 'kwall') {
+      const hk = hitWall(w);
+      if (hk) { wiz.opts.wall = hk.w.id; setTool('select'); }
+      return;
+    }
+    if (tool === 'window' || tool === 'door' || tool === 'water' || tool === 'gas') {
+      if (tool === 'water' || tool === 'gas') {
         const hw0 = hitWall(w);
         if (hw0) {
-          plan().ops = plan().ops.filter((q) => q.kind !== 'water');
-          const o = { id: newId(), wall: hw0.w.id, w: 100, h: 100, sill: 500, kind: 'water' };
+          const kd = tool;
+          plan().ops = plan().ops.filter((q) => q.kind !== kd);
+          const o = { id: newId(), wall: hw0.w.id, w: 100, h: 100, sill: 500, kind: kd };
           o.off = Math.max(0, Math.min(hw0.L - o.w, hw0.u - o.w / 2));
           plan().ops.push(o); sel = { type: 'op', id: o.id }; commit();
+          if (wiz) { sel = null; setTool(kd === 'water' ? 'gas' : 'select'); }
         }
         return;
       }
@@ -544,7 +585,8 @@ export function openPlanEditor(api) {
   resize();
   fit();
   loadBg();
-  setTool('select');
+  if (wiz) { q('#peMake').style.display = 'none'; root.querySelectorAll('#peTools button').forEach((b) => { if (!['select', 'wall', 'rect', 'window', 'door', 'water', 'gas', 'kwall'].includes(b.dataset.t)) b.style.display = 'none'; }); }
+  setTool(wiz ? 'water' : 'select');
   renderSide();
   return {
     isOpen: () => open,

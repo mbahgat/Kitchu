@@ -1,5 +1,5 @@
 ﻿// رسم وحدة خاصة: خطوط مستقيمة وكيرفات (أقواس) بشكل حر، وكل ضلع نحدد نوعه (واجهة بضلفة / جنب مقفول / مفتوح)
-import { customEdges, polyArea, CUSTOM_ET } from './model.js?v=19';
+import { customEdges, polyArea, CUSTOM_ET } from './model.js?v=22';
 
 const el = (t, cls, html) => { const e = document.createElement(t); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);

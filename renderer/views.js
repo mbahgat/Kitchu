@@ -1,6 +1,6 @@
 ﻿// بناء HTML لقوائم التقطيع والتسعير وأمر التشغيل
 import { profileFor, profilePM, catPrice, allAccessories } from './catalog.js';
-import { KITCHEN_KINDS, APPL } from './model.js?v=19';
+import { KITCHEN_KINDS, APPL } from './model.js?v=22';
 export const fmt = (n, d = 0) => Number(n).toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
 const pct = (x) => `${Math.round(x * 100)}٪`;
 

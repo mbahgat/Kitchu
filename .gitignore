@@ -9,3 +9,9 @@ keystore-password.txt
 .claude/
 renderer/hdri/*.hdr
 *.log
+
+assets-tmp/
+Kitchu-Release-1.1/
+docs/hdri/*.hdr
+*.apk
+*.idsig
