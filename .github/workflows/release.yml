@@ -15,7 +15,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - run: npm run dist
+      - run: npx electron-builder --win nsis --publish never
       - name: Rename installer (no spaces)
         shell: pwsh
         run: Copy-Item "dist/Kitchu Setup 1.1.0.exe" "dist/Kitchu-Setup-1.1.0.exe"
